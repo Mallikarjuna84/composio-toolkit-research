@@ -1,0 +1,101 @@
+app,category,auth,self_serve,api,buildability,confidence
+Jenkins,Developer Tools,Bearer Token,Yes,REST,Easy,92
+Front,Communication,API Key,Yes,REST,Easy,88
+Jira,Developer Tools,OAuth2,Yes,CLI,Easy,89
+Coda,Productivity,OAuth2,No,REST,Easy,99
+WhatsApp Business,Communication,API Key,No,SOAP,Easy,92
+Zoho CRM,CRM,OAuth2,Yes,GraphQL,Easy,99
+Asana,Productivity,OAuth2,Yes,CLI,Easy,89
+Datadog,Developer Tools,OAuth2,Yes,GraphQL,Easy,91
+Telegram,Communication,OAuth2,Yes,REST,Medium,91
+FreshBooks,Finance,Basic Auth,No,REST,Medium,91
+Insightly,CRM,OAuth2,Yes,REST,Easy,93
+QuickBooks,Finance,OAuth2,No,REST,Medium,90
+Zenefits,HR,API Key,No,REST,Medium,89
+eBay,E-commerce,Basic Auth,No,REST,Medium,91
+PayPal,Finance,OAuth2,No,CLI,Medium,95
+Microsoft Dynamics,Enterprise,API Key,No,SOAP,Medium,88
+Trello,Productivity,Basic Auth,No,REST,Easy,95
+Intercom,Communication,API Key,No,CLI,Easy,96
+Sentry,Developer Tools,Basic Auth,Yes,GraphQL,Easy,95
+HubSpot,CRM,OAuth2,Yes,CLI,Medium,96
+YouTube,Social Media,OAuth2,Yes,CLI,Medium,98
+Microsoft Teams,Communication,Basic Auth,Yes,SOAP,Easy,97
+RingCentral,Communication,API Key,Yes,GraphQL,Easy,89
+Gusto,HR,Basic Auth,Yes,REST,Medium,97
+CircleCI,Developer Tools,API Key,Yes,CLI,Hard,80
+Oracle NetSuite,Enterprise,OAuth2,No,SOAP,Medium,95
+Pipedrive,CRM,OAuth2,Yes,GraphQL,Easy,91
+Etsy,E-commerce,OAuth2,No,SOAP,Easy,93
+Squarespace Commerce,E-commerce,API Key,Yes,GraphQL,Easy,92
+Xero,Finance,Basic Auth,No,REST,Hard,83
+Reddit,Social Media,API Key,No,REST,Medium,99
+Twitter/X,Social Media,API Key,No,REST,Easy,92
+Monday.com,Productivity,Bearer Token,Yes,REST,Easy,89
+TikTok,Social Media,API Key,Yes,SOAP,Medium,95
+Nutshell,CRM,API Key,Yes,REST,Medium,96
+Threads,Social Media,Bearer Token,Yes,REST,Easy,88
+Twilio,Communication,Basic Auth,Yes,REST,Medium,96
+GitHub,Developer Tools,OAuth2,Yes,CLI,Medium,95
+GitLab,Developer Tools,OAuth2,Yes,REST,Easy,92
+Plaid,Finance,OAuth2,No,CLI,Hard,80
+Wave,Finance,API Key,No,SOAP,Medium,91
+Workato,Enterprise,API Key,No,CLI,Hard,88
+Close,CRM,Bearer Token,Yes,CLI,Easy,97
+Workday,HR,OAuth2,Yes,REST,Medium,90
+Snowflake,Enterprise,OAuth2,No,REST,Medium,93
+Rippling,HR,API Key,No,REST,Medium,98
+Klaviyo,Marketing,Bearer Token,Yes,CLI,Easy,91
+LinkedIn,Social Media,API Key,No,REST,Easy,99
+Zoom,Communication,OAuth2,No,REST,Medium,96
+Mailchimp,Marketing,OAuth2,Yes,REST,Easy,95
+Looker,Enterprise,Basic Auth,No,REST,Hard,90
+Shopify,E-commerce,Bearer Token,No,REST,Easy,93
+ADP,HR,OAuth2,No,REST,Hard,88
+Instagram,Social Media,Bearer Token,No,CLI,Medium,92
+BigCommerce,E-commerce,API Key,No,GraphQL,Medium,89
+Ramp,Finance,OAuth2,No,REST,Hard,82
+Todoist,Productivity,API Key,Yes,REST,Medium,99
+Ecwid,E-commerce,OAuth2,No,REST,Easy,94
+Slack,Communication,OAuth2,No,REST,Medium,96
+Braze,Marketing,OAuth2,No,REST,Easy,90
+Brex,Finance,OAuth2,No,REST,Hard,81
+Notion,Productivity,API Key,Yes,SOAP,Easy,89
+Tableau,Enterprise,OAuth2,No,REST,Medium,88
+ConvertKit,Marketing,OAuth2,Yes,GraphQL,Medium,97
+Facebook,Social Media,OAuth2,Yes,GraphQL,Easy,94
+Lever,HR,API Key,Yes,SOAP,Easy,98
+Customer.io,Marketing,OAuth2,Yes,GraphQL,Hard,86
+Stripe,Finance,OAuth2,Yes,REST,Easy,93
+Namely,HR,API Key,Yes,REST,Medium,99
+Amazon Seller,E-commerce,OAuth2,Yes,CLI,Easy,96
+Basecamp,Productivity,API Key,Yes,REST,Medium,88
+Pinterest,Social Media,API Key,No,GraphQL,Easy,91
+Airtable,Productivity,API Key,Yes,CLI,Medium,90
+MuleSoft,Enterprise,OAuth2,No,REST,Medium,97
+WooCommerce,E-commerce,Basic Auth,No,REST,Easy,99
+Freshsales,CRM,Bearer Token,Yes,REST,Easy,93
+Hootsuite,Marketing,OAuth2,No,REST,Easy,92
+Deel,HR,OAuth2,Yes,REST,Hard,91
+Bitbucket,Developer Tools,Bearer Token,No,CLI,Easy,91
+PagerDuty,Developer Tools,OAuth2,No,GraphQL,Medium,96
+Marketo,Marketing,OAuth2,Yes,REST,Medium,96
+ClickUp,Productivity,Bearer Token,Yes,SOAP,Easy,91
+Salesforce,CRM,Bearer Token,Yes,REST,Easy,91
+ServiceNow,Enterprise,OAuth2,No,REST,Hard,92
+Wrike,Productivity,OAuth2,Yes,SOAP,Easy,92
+Snapchat,Social Media,API Key,Yes,REST,Hard,83
+ActiveCampaign,Marketing,OAuth2,No,REST,Medium,96
+Greenhouse,HR,OAuth2,No,REST,Easy,90
+Bill.com,Finance,Basic Auth,Yes,REST,Medium,88
+Anaplan,Enterprise,OAuth2,No,REST,Hard,85
+Linear,Developer Tools,OAuth2,Yes,REST,Easy,89
+Magento,E-commerce,OAuth2,No,CLI,Medium,93
+SAP,Enterprise,OAuth2,Yes,REST,Hard,86
+SendGrid,Marketing,OAuth2,No,GraphQL,Easy,93
+Buffer,Marketing,OAuth2,No,REST,Medium,93
+Keap,CRM,OAuth2,Yes,REST,Easy,98
+Wix Stores,E-commerce,Basic Auth,No,REST,Medium,94
+BambooHR,HR,API Key,No,REST,Easy,93
+Discord,Communication,OAuth2,Yes,GraphQL,Easy,93
+Copper,CRM,OAuth2,No,SOAP,Medium,90
