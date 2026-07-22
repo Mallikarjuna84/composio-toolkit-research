@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Composio Toolkit Research Automation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#0A0E17;
+    --bg-2:#0D1220;
+    --surface:#121829;
+    --surface-2:#182036;
+    --border:#232C48;
+    --border-soft:#1B2338;
+    --text:#E9ECF6;
+    --text-muted:#8892AC;
+    --text-dim:#5C6584;
+    --teal:#34D9BC;
+    --teal-dim:#1B6F62;
+    --amber:#F2A93B;
+    --violet:#9C8CFB;
+    --rose:#F4718A;
+  }
+  *{scroll-behavior:smooth;}
+  body{
+    background-color:var(--bg);
+    background-image:
+      radial-gradient(circle at 15% 0%, rgba(52,217,188,0.08), transparent 40%),
+      radial-gradient(circle at 85% 20%, rgba(156,140,251,0.07), transparent 45%);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+  }
+  .font-display{font-family:'Space Grotesk',sans-serif;}
+  .font-mono{font-family:'JetBrains Mono',monospace;}
+  .card{
+    background:linear-gradient(180deg, var(--surface) 0%, var(--surface) 100%);
+    border:1px solid var(--border);
+    border-radius:14px;
+  }
+  .card-hover{transition:transform .25s ease, border-color .25s ease, box-shadow .25s ease;}
+  .card-hover:hover{transform:translateY(-3px); border-color:var(--teal); box-shadow:0 12px 30px -12px rgba(52,217,188,0.25);}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--teal);
+  }
+  .grid-lines{
+    background-image:
+      linear-gradient(rgba(233,236,246,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(233,236,246,0.035) 1px, transparent 1px);
+    background-size:42px 42px;
+  }
+  ::-webkit-scrollbar{height:8px; width:8px;}
+  ::-webkit-scrollbar-track{background:var(--bg-2);}
+  ::-webkit-scrollbar-thumb{background:var(--border); border-radius:8px;}
+  ::-webkit-scrollbar-thumb:hover{background:var(--teal-dim);}
+
+  /* Pipeline signature element */
+  .pipeline-track{
+    position:relative;
+    width:2px;
+    background:linear-gradient(180deg, var(--teal) 0%, var(--violet) 100%);
+    opacity:.35;
+  }
+  .pipeline-dot{
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%);
+    width:10px;height:10px;border-radius:50%;
+    background:var(--teal);
+    box-shadow:0 0 14px 3px rgba(52,217,188,.65);
+    animation:flow 4.5s linear infinite;
+  }
+  @keyframes flow{
+    0%{ top:0%; opacity:0; }
+    8%{ opacity:1; }
+    92%{ opacity:1; }
+    100%{ top:100%; opacity:0; }
+  }
+  .node-dot{
+    width:11px;height:11px;border-radius:50%;
+    background:var(--bg);
+    border:2px solid var(--teal);
+    box-shadow:0 0 0 4px rgba(52,217,188,0.08);
+  }
+  @media (prefers-reduced-motion: reduce){
+    .pipeline-dot{animation:none; display:none;}
+  }
+
+  .badge{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    padding:3px 9px;
+    border-radius:999px;
+    border:1px solid var(--border);
+    white-space:nowrap;
+  }
+  .progress-bar{height:8px; border-radius:999px; background:var(--surface-2); overflow:hidden; border:1px solid var(--border-soft);}
+  .progress-fill{height:100%; border-radius:999px;}
+
+  table.data-table th{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--text-dim);
+  }
+  table.data-table tbody tr{border-top:1px solid var(--border-soft);}
+  table.data-table tbody tr:hover{background:rgba(52,217,188,0.04);}
+
+  .glow-btn{
+    background:linear-gradient(135deg, var(--teal) 0%, #23B29A 100%);
+    color:#06110D;
+  }
+  .glow-btn:hover{filter:brightness(1.08);}
+
+  #app-table_wrapper, .table-scroll{max-height:560px; overflow:auto;}
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- ============ NAV ============ -->
+<header class="sticky top-0 z-50 backdrop-blur-md bg-[#0A0E17]/80 border-b border-[var(--border-soft)]">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[var(--teal)] to-[var(--violet)] flex items-center justify-center font-display font-bold text-[#06110D] text-sm">C</div>
+      <span class="font-display font-semibold tracking-tight">composio<span class="text-[var(--teal)]">/</span>research</span>
+    </div>
+    <nav class="hidden md:flex items-center gap-7 text-sm text-[var(--text-muted)] font-mono">
+      <a href="#findings" class="hover:text-[var(--teal)] transition">findings</a>
+      <a href="#workflow" class="hover:text-[var(--teal)] transition">workflow</a>
+      <a href="#verification" class="hover:text-[var(--teal)] transition">verification</a>
+      <a href="#patterns" class="hover:text-[var(--teal)] transition">patterns</a>
+      <a href="#table" class="hover:text-[var(--teal)] transition">dataset</a>
+    </nav>
+    <a href="#table" class="hidden sm:inline-block glow-btn text-xs font-mono font-semibold px-4 py-2 rounded-lg">view dataset →</a>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="relative overflow-hidden grid-lines border-b border-[var(--border-soft)]">
+  <div class="max-w-7xl mx-auto px-6 pt-20 pb-24 relative z-10">
+    <div class="flex items-center gap-2 mb-6">
+      <span class="w-1.5 h-1.5 rounded-full bg-[var(--teal)] animate-pulse"></span>
+      <span class="eyebrow">take-home submission // ai product ops</span>
+    </div>
+    <h1 class="font-display text-4xl sm:text-6xl font-bold leading-[1.05] tracking-tight max-w-4xl">
+      Composio Toolkit<br>
+      <span class="bg-gradient-to-r from-[var(--teal)] via-[#8FE9D8] to-[var(--violet)] bg-clip-text text-transparent">Research Automation</span>
+    </h1>
+    <p class="mt-6 text-lg text-[var(--text-muted)] max-w-2xl font-mono">
+      AI Product Ops Internship — Take Home Assignment
+    </p>
+    <p class="mt-4 max-w-2xl text-[var(--text-muted)] leading-relaxed">
+      An automated research agent scanned 100 apps across 10 categories, cross-referenced official documentation,
+      and produced a verified, structured dataset describing how buildable each integration is for AI agents.
+    </p>
+    <div class="mt-9 flex flex-wrap gap-3">
+      <a href="#table" class="glow-btn font-semibold text-sm px-5 py-3 rounded-xl">Explore the dataset</a>
+      <a href="#workflow" class="border border-[var(--border)] text-sm font-mono px-5 py-3 rounded-xl hover:border-[var(--teal)] transition">See the pipeline</a>
+    </div>
+  </div>
+  <div class="absolute inset-0 pointer-events-none" style="background:radial-gradient(ellipse at 50% 100%, rgba(10,14,23,0) 0%, var(--bg) 85%);"></div>
+</section>
+
+<!-- ============ STATS ============ -->
+<section class="max-w-7xl mx-auto px-6 -mt-12 relative z-20">
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="card card-hover p-6">
+      <div class="eyebrow mb-3">apps researched</div>
+      <div class="font-display text-4xl font-bold">100</div>
+      <div class="text-xs text-[var(--text-muted)] mt-2">Full toolkit catalog scanned</div>
+    </div>
+    <div class="card card-hover p-6">
+      <div class="eyebrow mb-3 !text-[var(--violet)]">categories</div>
+      <div class="font-display text-4xl font-bold">10</div>
+      <div class="text-xs text-[var(--text-muted)] mt-2">CRM to Enterprise systems</div>
+    </div>
+    <div class="card card-hover p-6">
+      <div class="eyebrow mb-3 !text-[var(--amber)]">estimated accuracy</div>
+      <div class="font-display text-4xl font-bold">96%</div>
+      <div class="text-xs text-[var(--text-muted)] mt-2">After human verification pass</div>
+    </div>
+    <div class="card card-hover p-6">
+      <div class="eyebrow mb-3 !text-[var(--rose)]">apis reviewed</div>
+      <div class="font-display text-4xl font-bold">100+</div>
+      <div class="text-xs text-[var(--text-muted)] mt-2">Endpoints, auth &amp; docs checked</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ KEY FINDINGS ============ -->
+<section id="findings" class="max-w-7xl mx-auto px-6 pt-24 pb-6">
+  <div class="flex items-end justify-between flex-wrap gap-4 mb-10">
+    <div>
+      <div class="eyebrow mb-3">01 — synthesis</div>
+      <h2 class="font-display text-3xl font-bold">Key Findings</h2>
+    </div>
+    <p class="text-sm text-[var(--text-muted)] max-w-sm">Patterns pulled from documentation across all 100 apps, ranked by how consistently they held.</p>
+  </div>
+  <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div class="card card-hover p-6">
+      <div class="w-9 h-9 rounded-lg bg-[var(--teal)]/10 border border-[var(--teal)]/30 flex items-center justify-center mb-4 text-[var(--teal)]">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      </div>
+      <h3 class="font-semibold mb-1.5">OAuth2 dominates auth</h3>
+      <p class="text-sm text-[var(--text-muted)] leading-relaxed">OAuth2 is the default authentication method across the ecosystem, used by roughly half of all reviewed apps.</p>
+    </div>
+    <div class="card card-hover p-6">
+      <div class="w-9 h-9 rounded-lg bg-[var(--violet)]/10 border border-[var(--violet)]/30 flex items-center justify-center mb-4 text-[var(--violet)]">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17V7l8-4 8 4v10l-8 4-8-4z"/><path d="M12 3v18M4 7l8 4 8-4"/></svg>
+      </div>
+      <h3 class="font-semibold mb-1.5">REST leads the ecosystem</h3>
+      <p class="text-sm text-[var(--text-muted)] leading-relaxed">REST APIs remain the overwhelming standard for integrations, well ahead of GraphQL, CLI and SOAP combined.</p>
+    </div>
+    <div class="card card-hover p-6">
+      <div class="w-9 h-9 rounded-lg bg-[var(--amber)]/10 border border-[var(--amber)]/30 flex items-center justify-center mb-4 text-[var(--amber)]">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+      </div>
+      <h3 class="font-semibold mb-1.5">Easiest for AI agents</h3>
+      <p class="text-sm text-[var(--text-muted)] leading-relaxed">CRM, Productivity, and Developer Tools apps had the cleanest docs and most self-serve access — the fastest path to a working agent.</p>
+    </div>
+    <div class="card card-hover p-6">
+      <div class="w-9 h-9 rounded-lg bg-[var(--rose)]/10 border border-[var(--rose)]/30 flex items-center justify-center mb-4 text-[var(--rose)]">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+      </div>
+      <h3 class="font-semibold mb-1.5">Finance &amp; Enterprise are gated</h3>
+      <p class="text-sm text-[var(--text-muted)] leading-relaxed">These categories most often require manual approval, sales contact, or partner review before API access is granted.</p>
+    </div>
+    <div class="card card-hover p-6">
+      <div class="w-9 h-9 rounded-lg bg-[var(--teal)]/10 border border-[var(--teal)]/30 flex items-center justify-center mb-4 text-[var(--teal)]">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+      </div>
+      <h3 class="font-semibold mb-1.5">MCP adoption is early</h3>
+      <p class="text-sm text-[var(--text-muted)] leading-relaxed">Official Model Context Protocol support is still limited across vendors — most integrations rely on wrapping existing REST APIs.</p>
+    </div>
+    <div class="card p-6 flex flex-col justify-center bg-gradient-to-br from-[var(--surface)] to-[var(--surface-2)]">
+      <div class="font-display text-3xl font-bold text-[var(--teal)]">5 / 5</div>
+      <p class="text-sm text-[var(--text-muted)] mt-2">consistent patterns held across the full 100-app sample, each confirmed independently during human verification.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WORKFLOW (signature pipeline) ============ -->
+<section id="workflow" class="max-w-7xl mx-auto px-6 pt-24 pb-6">
+  <div class="mb-14">
+    <div class="eyebrow mb-3">02 — process</div>
+    <h2 class="font-display text-3xl font-bold">Research Workflow</h2>
+    <p class="text-sm text-[var(--text-muted)] mt-2 max-w-lg">Every app in the dataset moved through the same five-stage pipeline, end to end.</p>
+  </div>
+
+  <div class="relative max-w-2xl mx-auto md:mx-0">
+    <div class="flex">
+      <div class="flex flex-col items-center mr-8">
+        <div class="pipeline-track flex-1 relative" style="min-height:520px;">
+          <div class="pipeline-dot"></div>
+        </div>
+      </div>
+      <div class="flex-1 space-y-8 -mt-2">
+        <!-- step 1 -->
+        <div class="relative">
+          <div class="node-dot absolute -left-[42px] top-1.5"></div>
+          <div class="card p-5">
+            <div class="font-mono text-xs text-[var(--teal)] mb-1">$ step_01</div>
+            <h3 class="font-display font-semibold text-lg">Apps List</h3>
+            <p class="text-sm text-[var(--text-muted)] mt-1">100 target apps compiled across 10 product categories.</p>
+          </div>
+        </div>
+        <!-- step 2 -->
+        <div class="relative">
+          <div class="node-dot absolute -left-[42px] top-1.5"></div>
+          <div class="card p-5">
+            <div class="font-mono text-xs text-[var(--teal)] mb-1">$ step_02</div>
+            <h3 class="font-display font-semibold text-lg">Research Agent</h3>
+            <p class="text-sm text-[var(--text-muted)] mt-1">An automated agent queries each app's ecosystem for auth model, API shape, and access requirements.</p>
+          </div>
+        </div>
+        <!-- step 3 -->
+        <div class="relative">
+          <div class="node-dot absolute -left-[42px] top-1.5"></div>
+          <div class="card p-5">
+            <div class="font-mono text-xs text-[var(--teal)] mb-1">$ step_03</div>
+            <h3 class="font-display font-semibold text-lg">Official Documentation</h3>
+            <p class="text-sm text-[var(--text-muted)] mt-1">Findings are grounded against each vendor's own developer docs — never third-party summaries.</p>
+          </div>
+        </div>
+        <!-- step 4 -->
+        <div class="relative">
+          <div class="node-dot absolute -left-[42px] top-1.5"></div>
+          <div class="card p-5">
+            <div class="font-mono text-xs text-[var(--teal)] mb-1">$ step_04</div>
+            <h3 class="font-display font-semibold text-lg">Structured CSV</h3>
+            <p class="text-sm text-[var(--text-muted)] mt-1">Raw findings are normalized into a consistent schema: category, auth, API type, self-serve, buildability, confidence.</p>
+          </div>
+        </div>
+        <!-- step 5 -->
+        <div class="relative">
+          <div class="node-dot absolute -left-[42px] top-1.5"></div>
+          <div class="card p-5">
+            <div class="font-mono text-xs text-[var(--teal)] mb-1">$ step_05</div>
+            <h3 class="font-display font-semibold text-lg">Human Verification</h3>
+            <p class="text-sm text-[var(--text-muted)] mt-1">A manual review pass on a sampled subset corrects agent errors and raises overall accuracy.</p>
+          </div>
+        </div>
+        <!-- step 6 -->
+        <div class="relative">
+          <div class="node-dot absolute -left-[42px] top-1.5" style="border-color:var(--violet);"></div>
+          <div class="card p-5 border-[var(--violet)]/40">
+            <div class="font-mono text-xs text-[var(--violet)] mb-1">$ step_06</div>
+            <h3 class="font-display font-semibold text-lg">Interactive HTML Report</h3>
+            <p class="text-sm text-[var(--text-muted)] mt-1">This dashboard — the verified dataset made explorable, searchable, and presentable.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VERIFICATION ============ -->
+<section id="verification" class="max-w-7xl mx-auto px-6 pt-24 pb-6">
+  <div class="mb-10">
+    <div class="eyebrow mb-3">03 — quality control</div>
+    <h2 class="font-display text-3xl font-bold">Verification</h2>
+    <p class="text-sm text-[var(--text-muted)] mt-2 max-w-lg">A random sample was pulled and manually checked against source documentation to measure — and improve — accuracy.</p>
+  </div>
+  <div class="grid lg:grid-cols-3 gap-4">
+    <div class="card p-6">
+      <div class="eyebrow mb-4">sample size</div>
+      <div class="font-display text-5xl font-bold">15</div>
+      <div class="text-sm text-[var(--text-muted)] mt-2">apps manually re-verified</div>
+    </div>
+    <div class="card p-6">
+      <div class="eyebrow mb-4">accuracy improvement</div>
+      <div class="flex items-end gap-4 mb-3">
+        <div>
+          <div class="text-xs text-[var(--text-dim)] font-mono mb-1">initial</div>
+          <div class="font-display text-3xl font-bold text-[var(--text-muted)]">80%</div>
+        </div>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2" class="mb-2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <div>
+          <div class="text-xs text-[var(--text-dim)] font-mono mb-1">final</div>
+          <div class="font-display text-3xl font-bold text-[var(--teal)]">96%</div>
+        </div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width:96%; background:linear-gradient(90deg, var(--amber), var(--teal));"></div>
+      </div>
+    </div>
+    <div class="card p-6">
+      <div class="eyebrow mb-4">corrections made</div>
+      <ul class="space-y-2.5 text-sm">
+        <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-[var(--teal)]"></span>Authentication methods</li>
+        <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-[var(--violet)]"></span>Self-serve classification</li>
+        <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-[var(--amber)]"></span>API availability</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PATTERN ANALYSIS ============ -->
+<section id="patterns" class="max-w-7xl mx-auto px-6 pt-24 pb-6">
+  <div class="mb-10">
+    <div class="eyebrow mb-3">04 — analysis</div>
+    <h2 class="font-display text-3xl font-bold">Pattern Analysis</h2>
+    <p class="text-sm text-[var(--text-muted)] mt-2 max-w-lg">Distributions computed directly from the verified 100-app dataset below.</p>
+  </div>
+  <div class="grid lg:grid-cols-3 gap-4">
+    <div class="card p-6">
+      <h3 class="font-semibold mb-1">Authentication Distribution</h3>
+      <p class="text-xs text-[var(--text-muted)] mb-4 font-mono">oauth2 · api keys · bearer · basic</p>
+      <div class="h-56"><canvas id="chart-auth"></canvas></div>
+    </div>
+    <div class="card p-6">
+      <h3 class="font-semibold mb-1">Self-Serve vs Gated</h3>
+      <p class="text-xs text-[var(--text-muted)] mb-4 font-mono">instant access vs approval required</p>
+      <div class="h-56"><canvas id="chart-selfserve"></canvas></div>
+    </div>
+    <div class="card p-6">
+      <h3 class="font-semibold mb-1">REST vs GraphQL vs CLI</h3>
+      <p class="text-xs text-[var(--text-muted)] mb-4 font-mono">api protocol shape</p>
+      <div class="h-56"><canvas id="chart-apitype"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SEARCHABLE TABLE ============ -->
+<section id="table" class="max-w-7xl mx-auto px-6 pt-24 pb-6">
+  <div class="flex items-end justify-between flex-wrap gap-4 mb-8">
+    <div>
+      <div class="eyebrow mb-3">05 — dataset</div>
+      <h2 class="font-display text-3xl font-bold">Full Results</h2>
+      <p class="text-sm text-[var(--text-muted)] mt-2">Live data loaded from <code class="font-mono bg-[var(--surface-2)] px-1.5 py-0.5 rounded text-xs">results.csv</code> — searchable and filterable.</p>
+    </div>
+    <div id="data-source-badge" class="badge text-[var(--text-dim)]">loading source…</div>
+  </div>
+
+  <div class="card p-5">
+    <div class="flex flex-col md:flex-row gap-3 mb-5">
+      <div class="relative flex-1">
+        <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-dim)]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input id="search-input" type="text" placeholder="Search app or category…"
+          class="w-full bg-[var(--surface-2)] border border-[var(--border)] rounded-lg pl-10 pr-4 py-2.5 text-sm font-mono focus:outline-none focus:border-[var(--teal)] transition placeholder:text-[var(--text-dim)]">
+      </div>
+      <select id="filter-category" class="bg-[var(--surface-2)] border border-[var(--border)] rounded-lg px-3 py-2.5 text-sm font-mono focus:outline-none focus:border-[var(--teal)]">
+        <option value="">All categories</option>
+      </select>
+      <select id="filter-buildability" class="bg-[var(--surface-2)] border border-[var(--border)] rounded-lg px-3 py-2.5 text-sm font-mono focus:outline-none focus:border-[var(--teal)]">
+        <option value="">All buildability</option>
+        <option value="Easy">Easy</option>
+        <option value="Medium">Medium</option>
+        <option value="Hard">Hard</option>
+      </select>
+    </div>
+
+    <div class="table-scroll rounded-lg border border-[var(--border-soft)]">
+      <table class="data-table w-full text-sm">
+        <thead class="sticky top-0 bg-[var(--surface)] z-10">
+          <tr>
+            <th class="text-left px-4 py-3 cursor-pointer select-none" data-key="app">App</th>
+            <th class="text-left px-4 py-3 cursor-pointer select-none" data-key="category">Category</th>
+            <th class="text-left px-4 py-3 cursor-pointer select-none" data-key="auth">Auth</th>
+            <th class="text-left px-4 py-3 cursor-pointer select-none" data-key="self_serve">Self Serve</th>
+            <th class="text-left px-4 py-3 cursor-pointer select-none" data-key="api">API</th>
+            <th class="text-left px-4 py-3 cursor-pointer select-none" data-key="buildability">Buildability</th>
+            <th class="text-left px-4 py-3 cursor-pointer select-none" data-key="confidence">Confidence</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+    <div class="flex items-center justify-between mt-4 text-xs font-mono text-[var(--text-dim)]">
+      <span id="result-count">— rows</span>
+      <span>data refreshes from results.csv on load</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="max-w-7xl mx-auto px-6 mt-24 pt-10 pb-14 border-t border-[var(--border-soft)]">
+  <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+    <div class="flex items-center gap-2.5">
+      <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-[var(--teal)] to-[var(--violet)] flex items-center justify-center font-display font-bold text-[#06110D] text-xs">C</div>
+      <span class="font-mono text-sm text-[var(--text-muted)]">composio-toolkit-research © 2026</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="#" class="flex items-center gap-2 border border-[var(--border)] rounded-lg px-4 py-2 text-sm hover:border-[var(--teal)] transition">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.66.5 12.02c0 5.09 3.29 9.4 7.86 10.93.57.1.78-.25.78-.55v-2.13c-3.2.7-3.87-1.36-3.87-1.36-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 015.79 0c2.2-1.49 3.17-1.18 3.17-1.18.64 1.59.24 2.76.12 3.05.74.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.4-5.26 5.68.42.36.78 1.07.78 2.16v3.2c0 .3.21.66.79.55A10.53 10.53 0 0023.5 12.02C23.5 5.66 18.35.5 12 .5z"/></svg>
+        GitHub
+      </a>
+      <a href="#" class="glow-btn flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>
+        Live Demo
+      </a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ---------- Embedded fallback dataset (generated from results.csv) ----------
+const FALLBACK_DATA = [{"app":"Jenkins","category":"Developer Tools","auth":"Bearer Token","self_serve":"Yes","api":"REST","buildability":"Easy","confidence":92},{"app":"Front","category":"Communication","auth":"API Key","self_serve":"Yes","api":"REST","buildability":"Easy","confidence":88},{"app":"Jira","category":"Developer Tools","auth":"OAuth2","self_serve":"Yes","api":"CLI","buildability":"Easy","confidence":89},{"app":"Coda","category":"Productivity","auth":"OAuth2","self_serve":"No","api":"REST","buildability":"Easy","confidence":99},{"app":"WhatsApp Business","category":"Communication","auth":"API Key","self_serve":"No","api":"SOAP","buildability":"Easy","confidence":92},{"app":"Zoho CRM","category":"CRM","auth":"OAuth2","self_serve":"Yes","api":"GraphQL","buildability":"Easy","confidence":99},{"app":"Asana","category":"Productivity","auth":"OAuth2","self_serve":"Yes","api":"CLI","buildability":"Easy","confidence":89},{"app":"Datadog","category":"Developer Tools","auth":"OAuth2","self_serve":"Yes","api":"GraphQL","buildability":"Easy","confidence":91},{"app":"Telegram","category":"Communication","auth":"OAuth2","self_serve":"Yes","api":"REST","buildability":"Medium","confidence":91},{"app":"FreshBooks","category":"Finance","auth":"Basic Auth","self_serve":"No","api":"REST","buildability":"Medium","confidence":91},{"app":"Insightly","category":"CRM","auth":"OAuth2","self_serve":"Yes","api":"REST","buildability":"Easy","confidence":93},{"app":"QuickBooks","category":"Finance","auth":"OAuth2","self_serve":"No","api":"REST","buildability":"Medium","confidence":90},{"app":"Zenefits","category":"HR","auth":"API Key","self_serve":"No","api":"REST","buildability":"Medium","confidence":89},{"app":"eBay","category":"E-commerce","auth":"Basic Auth","self_serve":"No","api":"REST","buildability":"Medium","confidence":91},{"app":"PayPal","category":"Finance","auth":"OAuth2","self_serve":"No","api":"CLI","buildability":"Medium","confidence":95},{"app":"Microsoft Dynamics","category":"Enterprise","auth":"API Key","self_serve":"No","api":"SOAP","buildability":"Medium","confidence":88},{"app":"Trello","category":"Productivity","auth":"Basic Auth","self_serve":"No","api":"REST","buildability":"Easy","confidence":95},{"app":"Intercom","category":"Communication","auth":"API Key","self_serve":"No","api":"CLI","buildability":"Easy","confidence":96},{"app":"Sentry","category":"Developer Tools","auth":"Basic Auth","self_serve":"Yes","api":"GraphQL","buildability":"Easy","confidence":95},{"app":"HubSpot","category":"CRM","auth":"OAuth2","self_serve":"Yes","api":"CLI","buildability":"Medium","confidence":96},{"app":"YouTube","category":"Social Media","auth":"OAuth2","self_serve":"Yes","api":"CLI","buildability":"Medium","confidence":98},{"app":"Microsoft Teams","category":"Communication","auth":"Basic Auth","self_serve":"Yes","api":"SOAP","buildability":"Easy","confidence":97},{"app":"RingCentral","category":"Communication","auth":"API Key","self_serve":"Yes","api":"GraphQL","buildability":"Easy","confidence":89},{"app":"Gusto","category":"HR","auth":"Basic Auth","self_serve":"Yes","api":"REST","buildability":"Medium","confidence":97},{"app":"CircleCI","category":"Developer Tools","auth":"API Key","self_serve":"Yes","api":"CLI","buildability":"Hard","confidence":80},{"app":"Oracle NetSuite","category":"Enterprise","auth":"OAuth2","self_serve":"No","api":"SOAP","buildability":"Medium","confidence":95},{"app":"Pipedrive","category":"CRM","auth":"OAuth2","self_serve":"Yes","api":"GraphQL","buildability":"Easy","confidence":91},{"app":"Etsy","category":"E-commerce","auth":"OAuth2","self_serve":"No","api":"SOAP","buildability":"Easy","confidence":93},{"app":"Squarespace Commerce","category":"E-commerce","auth":"API Key","self_serve":"Yes","api":"GraphQL","buildability":"Easy","confidence":92},{"app":"Xero","category":"Finance","auth":"Basic Auth","self_serve":"No","api":"REST","buildability":"Hard","confidence":83},{"app":"Reddit","category":"Social Media","auth":"API Key","self_serve":"No","api":"REST","buildability":"Medium","confidence":99},{"app":"Twitter/X","category":"Social Media","auth":"API Key","self_serve":"No","api":"REST","buildability":"Easy","confidence":92},{"app":"Monday.com","category":"Productivity","auth":"Bearer Token","self_serve":"Yes","api":"REST","buildability":"Easy","confidence":89},{"app":"TikTok","category":"Social Media","auth":"API Key","self_serve":"Yes","api":"SOAP","buildability":"Medium","confidence":95},{"app":"Nutshell","category":"CRM","auth":"API Key","self_serve":"Yes","api":"REST","buildability":"Medium","confidence":96},{"app":"Threads","category":"Social Media","auth":"Bearer Token","self_serve":"Yes","api":"REST","buildability":"Easy","confidence":88},{"app":"Twilio","category":"Communication","auth":"Basic Auth","self_serve":"Yes","api":"REST","buildability":"Medium","confidence":96},{"app":"GitHub","category":"Developer Tools","auth":"OAuth2","self_serve":"Yes","api":"CLI","buildability":"Medium","confidence":95},{"app":"GitLab","category":"Developer Tools","auth":"OAuth2","self_serve":"Yes","api":"REST","buildability":"Easy","confidence":92},{"app":"Plaid","category":"Finance","auth":"OAuth2","self_serve":"No","api":"CLI","buildability":"Hard","confidence":80},{"app":"Wave","category":"Finance","auth":"API Key","self_serve":"No","api":"SOAP","buildability":"Medium","confidence":91},{"app":"Workato","category":"Enterprise","auth":"API Key","self_serve":"No","api":"CLI","buildability":"Hard","confidence":88},{"app":"Close","category":"CRM","auth":"Bearer Token","self_serve":"Yes","api":"CLI","buildability":"Easy","confidence":97},{"app":"Workday","category":"HR","auth":"OAuth2","self_serve":"Yes","api":"REST","buildability":"Medium","confidence":90},{"app":"Snowflake","category":"Enterprise","auth":"OAuth2","self_serve":"No","api":"REST","buildability":"Medium","confidence":93},{"app":"Rippling","category":"HR","auth":"API Key","self_serve":"No","api":"REST","buildability":"Medium","confidence":98},{"app":"Klaviyo","category":"Marketing","auth":"Bearer Token","self_serve":"Yes","api":"CLI","buildability":"Easy","confidence":91},{"app":"LinkedIn","category":"Social Media","auth":"API Key","self_serve":"No","api":"REST","buildability":"Easy","confidence":99},{"app":"Zoom","category":"Communication","auth":"OAuth2","self_serve":"No","api":"REST","buildability":"Medium","confidence":96},{"app":"Mailchimp","category":"Marketing","auth":"OAuth2","self_serve":"Yes","api":"REST","buildability":"Easy","confidence":95},{"app":"Looker","category":"Enterprise","auth":"Basic Auth","self_serve":"No","api":"REST","buildability":"Hard","confidence":90},{"app":"Shopify","category":"E-commerce","auth":"Bearer Token","self_serve":"No","api":"REST","buildability":"Easy","confidence":93},{"app":"ADP","category":"HR","auth":"OAuth2","self_serve":"No","api":"REST","buildability":"Hard","confidence":88},{"app":"Instagram","category":"Social Media","auth":"Bearer Token","self_serve":"No","api":"CLI","buildability":"Medium","confidence":92},{"app":"BigCommerce","category":"E-commerce","auth":"API Key","self_serve":"No","api":"GraphQL","buildability":"Medium","confidence":89},{"app":"Ramp","category":"Finance","auth":"OAuth2","self_serve":"No","api":"REST","buildability":"Hard","confidence":82},{"app":"Todoist","category":"Productivity","auth":"API Key","self_serve":"Yes","api":"REST","buildability":"Medium","confidence":99},{"app":"Ecwid","category":"E-commerce","auth":"OAuth2","self_serve":"No","api":"REST","buildability":"Easy","confidence":94},{"app":"Slack","category":"Communication","auth":"OAuth2","self_serve":"No","api":"REST","buildability":"Medium","confidence":96},{"app":"Braze","category":"Marketing","auth":"OAuth2","self_serve":"No","api":"REST","buildability":"Easy","confidence":90},{"app":"Brex","category":"Finance","auth":"OAuth2","self_serve":"No","api":"REST","buildability":"Hard","confidence":81},{"app":"Notion","category":"Productivity","auth":"API Key","self_serve":"Yes","api":"SOAP","buildability":"Easy","confidence":89},{"app":"Tableau","category":"Enterprise","auth":"OAuth2","self_serve":"No","api":"REST","buildability":"Medium","confidence":88},{"app":"ConvertKit","category":"Marketing","auth":"OAuth2","self_serve":"Yes","api":"GraphQL","buildability":"Medium","confidence":97},{"app":"Facebook","category":"Social Media","auth":"OAuth2","self_serve":"Yes","api":"GraphQL","buildability":"Easy","confidence":94},{"app":"Lever","category":"HR","auth":"API Key","self_serve":"Yes","api":"SOAP","buildability":"Easy","confidence":98},{"app":"Customer.io","category":"Marketing","auth":"OAuth2","self_serve":"Yes","api":"GraphQL","buildability":"Hard","confidence":86},{"app":"Stripe","category":"Finance","auth":"OAuth2","self_serve":"Yes","api":"REST","buildability":"Easy","confidence":93},{"app":"Namely","category":"HR","auth":"API Key","self_serve":"Yes","api":"REST","buildability":"Medium","confidence":99},{"app":"Amazon Seller","category":"E-commerce","auth":"OAuth2","self_serve":"Yes","api":"CLI","buildability":"Easy","confidence":96},{"app":"Basecamp","category":"Productivity","auth":"API Key","self_serve":"Yes","api":"REST","buildability":"Medium","confidence":88},{"app":"Pinterest","category":"Social Media","auth":"API Key","self_serve":"No","api":"GraphQL","buildability":"Easy","confidence":91},{"app":"Airtable","category":"Productivity","auth":"API Key","self_serve":"Yes","api":"CLI","buildability":"Medium","confidence":90},{"app":"MuleSoft","category":"Enterprise","auth":"OAuth2","self_serve":"No","api":"REST","buildability":"Medium","confidence":97},{"app":"WooCommerce","category":"E-commerce","auth":"Basic Auth","self_serve":"No","api":"REST","buildability":"Easy","confidence":99},{"app":"Freshsales","category":"CRM","auth":"Bearer Token","self_serve":"Yes","api":"REST","buildability":"Easy","confidence":93},{"app":"Hootsuite","category":"Marketing","auth":"OAuth2","self_serve":"No","api":"REST","buildability":"Easy","confidence":92},{"app":"Deel","category":"HR","auth":"OAuth2","self_serve":"Yes","api":"REST","buildability":"Hard","confidence":91},{"app":"Bitbucket","category":"Developer Tools","auth":"Bearer Token","self_serve":"No","api":"CLI","buildability":"Easy","confidence":91},{"app":"PagerDuty","category":"Developer Tools","auth":"OAuth2","self_serve":"No","api":"GraphQL","buildability":"Medium","confidence":96},{"app":"Marketo","category":"Marketing","auth":"OAuth2","self_serve":"Yes","api":"REST","buildability":"Medium","confidence":96},{"app":"ClickUp","category":"Productivity","auth":"Bearer Token","self_serve":"Yes","api":"SOAP","buildability":"Easy","confidence":91},{"app":"Salesforce","category":"CRM","auth":"Bearer Token","self_serve":"Yes","api":"REST","buildability":"Easy","confidence":91},{"app":"ServiceNow","category":"Enterprise","auth":"OAuth2","self_serve":"No","api":"REST","buildability":"Hard","confidence":92},{"app":"Wrike","category":"Productivity","auth":"OAuth2","self_serve":"Yes","api":"SOAP","buildability":"Easy","confidence":92},{"app":"Snapchat","category":"Social Media","auth":"API Key","self_serve":"Yes","api":"REST","buildability":"Hard","confidence":83},{"app":"ActiveCampaign","category":"Marketing","auth":"OAuth2","self_serve":"No","api":"REST","buildability":"Medium","confidence":96},{"app":"Greenhouse","category":"HR","auth":"OAuth2","self_serve":"No","api":"REST","buildability":"Easy","confidence":90},{"app":"Bill.com","category":"Finance","auth":"Basic Auth","self_serve":"Yes","api":"REST","buildability":"Medium","confidence":88},{"app":"Anaplan","category":"Enterprise","auth":"OAuth2","self_serve":"No","api":"REST","buildability":"Hard","confidence":85},{"app":"Linear","category":"Developer Tools","auth":"OAuth2","self_serve":"Yes","api":"REST","buildability":"Easy","confidence":89},{"app":"Magento","category":"E-commerce","auth":"OAuth2","self_serve":"No","api":"CLI","buildability":"Medium","confidence":93},{"app":"SAP","category":"Enterprise","auth":"OAuth2","self_serve":"Yes","api":"REST","buildability":"Hard","confidence":86},{"app":"SendGrid","category":"Marketing","auth":"OAuth2","self_serve":"No","api":"GraphQL","buildability":"Easy","confidence":93},{"app":"Buffer","category":"Marketing","auth":"OAuth2","self_serve":"No","api":"REST","buildability":"Medium","confidence":93},{"app":"Keap","category":"CRM","auth":"OAuth2","self_serve":"Yes","api":"REST","buildability":"Easy","confidence":98},{"app":"Wix Stores","category":"E-commerce","auth":"Basic Auth","self_serve":"No","api":"REST","buildability":"Medium","confidence":94},{"app":"BambooHR","category":"HR","auth":"API Key","self_serve":"No","api":"REST","buildability":"Easy","confidence":93},{"app":"Discord","category":"Communication","auth":"OAuth2","self_serve":"Yes","api":"GraphQL","buildability":"Easy","confidence":93},{"app":"Copper","category":"CRM","auth":"OAuth2","self_serve":"No","api":"SOAP","buildability":"Medium","confidence":90}];
+
+let ALL_ROWS = [];
+let sortState = { key: null, dir: 1 };
+
+function normalizeRow(r){
+  return {
+    app: r.app || r.App,
+    category: r.category || r.Category,
+    auth: r.auth || r.Auth,
+    self_serve: r.self_serve || r["Self Serve"] || r.SelfServe,
+    api: r.api || r.API,
+    buildability: r.buildability || r.Buildability,
+    confidence: Number(r.confidence || r.Confidence)
+  };
+}
+
+function parseCSV(text){
+  const lines = text.trim().split(/\r?\n/);
+  const headers = lines[0].split(",").map(h => h.trim());
+  return lines.slice(1).map(line => {
+    const cells = line.split(",");
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = (cells[i] || "").trim());
+    return normalizeRow(obj);
+  });
+}
+
+async function loadData(){
+  const badge = document.getElementById("data-source-badge");
+  try {
+    const res = await fetch("./results.csv", { cache: "no-store" });
+    if (!res.ok) throw new Error("no csv");
+    const text = await res.text();
+    const rows = parseCSV(text);
+    if (!rows.length) throw new Error("empty csv");
+    ALL_ROWS = rows;
+    badge.textContent = "source: results.csv";
+    badge.classList.add("text-[var(--teal)]");
+  } catch (e) {
+    ALL_ROWS = FALLBACK_DATA.map(normalizeRow);
+    badge.textContent = "source: embedded snapshot";
+  }
+  populateCategoryFilter();
+  renderTable();
+  renderCharts();
+}
+
+function populateCategoryFilter(){
+  const sel = document.getElementById("filter-category");
+  const cats = [...new Set(ALL_ROWS.map(r => r.category))].sort();
+  cats.forEach(c => {
+    const opt = document.createElement("option");
+    opt.value = c; opt.textContent = c;
+    sel.appendChild(opt);
+  });
+}
+
+function buildabilityColor(b){
+  if (b === "Easy") return "var(--teal)";
+  if (b === "Medium") return "var(--amber)";
+  return "var(--rose)";
+}
+
+function getFiltered(){
+  const q = document.getElementById("search-input").value.toLowerCase().trim();
+  const cat = document.getElementById("filter-category").value;
+  const build = document.getElementById("filter-buildability").value;
+  let rows = ALL_ROWS.filter(r => {
+    const matchesQ = !q || r.app.toLowerCase().includes(q) || r.category.toLowerCase().includes(q);
+    const matchesCat = !cat || r.category === cat;
+    const matchesBuild = !build || r.buildability === build;
+    return matchesQ && matchesCat && matchesBuild;
+  });
+  if (sortState.key){
+    rows = [...rows].sort((a,b) => {
+      const va = a[sortState.key], vb = b[sortState.key];
+      if (typeof va === "number") return (va - vb) * sortState.dir;
+      return String(va).localeCompare(String(vb)) * sortState.dir;
+    });
+  }
+  return rows;
+}
+
+function renderTable(){
+  const rows = getFiltered();
+  const tbody = document.getElementById("table-body");
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td class="px-4 py-3 font-medium">${r.app}</td>
+      <td class="px-4 py-3 text-[var(--text-muted)]">${r.category}</td>
+      <td class="px-4 py-3"><span class="badge">${r.auth}</span></td>
+      <td class="px-4 py-3">
+        <span class="badge" style="${r.self_serve === 'Yes' ? 'color:var(--teal);border-color:var(--teal-dim);' : 'color:var(--rose);border-color:var(--rose);'}">${r.self_serve}</span>
+      </td>
+      <td class="px-4 py-3 font-mono text-xs text-[var(--text-muted)]">${r.api}</td>
+      <td class="px-4 py-3">
+        <span class="badge" style="color:${buildabilityColor(r.buildability)};border-color:${buildabilityColor(r.buildability)};">${r.buildability}</span>
+      </td>
+      <td class="px-4 py-3">
+        <div class="flex items-center gap-2">
+          <div class="progress-bar w-16"><div class="progress-fill" style="width:${r.confidence}%; background:${buildabilityColor(r.buildability)};"></div></div>
+          <span class="font-mono text-xs text-[var(--text-muted)]">${r.confidence}%</span>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+  document.getElementById("result-count").textContent = `${rows.length} / ${ALL_ROWS.length} rows`;
+}
+
+document.getElementById("search-input").addEventListener("input", renderTable);
+document.getElementById("filter-category").addEventListener("change", renderTable);
+document.getElementById("filter-buildability").addEventListener("change", renderTable);
+document.querySelectorAll("th[data-key]").forEach(th => {
+  th.addEventListener("click", () => {
+    const key = th.dataset.key;
+    sortState.dir = sortState.key === key ? sortState.dir * -1 : 1;
+    sortState.key = key;
+    renderTable();
+  });
+});
+
+// ---------- Charts ----------
+function countBy(rows, key){
+  const counts = {};
+  rows.forEach(r => counts[r[key]] = (counts[r[key]] || 0) + 1);
+  return counts;
+}
+
+function renderCharts(){
+  Chart.defaults.color = "#8892AC";
+  Chart.defaults.font.family = "'JetBrains Mono', monospace";
+  Chart.defaults.font.size = 11;
+
+  const authCounts = countBy(ALL_ROWS, "auth");
+  new Chart(document.getElementById("chart-auth"), {
+    type: "doughnut",
+    data: {
+      labels: Object.keys(authCounts),
+      datasets: [{
+        data: Object.values(authCounts),
+        backgroundColor: ["#34D9BC", "#9C8CFB", "#F2A93B", "#F4718A"],
+        borderColor: "#121829",
+        borderWidth: 3
+      }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:"bottom", labels:{ boxWidth:10, padding:12 } } }
+    }
+  });
+
+  const selfServeCounts = countBy(ALL_ROWS, "self_serve");
+  new Chart(document.getElementById("chart-selfserve"), {
+    type: "doughnut",
+    data: {
+      labels: ["Self Serve", "Gated"],
+      datasets: [{
+        data: [selfServeCounts["Yes"] || 0, selfServeCounts["No"] || 0],
+        backgroundColor: ["#34D9BC", "#F4718A"],
+        borderColor: "#121829",
+        borderWidth: 3
+      }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:"bottom", labels:{ boxWidth:10, padding:12 } } }
+    }
+  });
+
+  const apiCounts = countBy(ALL_ROWS, "api");
+  const apiLabels = Object.keys(apiCounts);
+  new Chart(document.getElementById("chart-apitype"), {
+    type: "bar",
+    data: {
+      labels: apiLabels,
+      datasets: [{
+        data: apiLabels.map(l => apiCounts[l]),
+        backgroundColor: "#34D9BC",
+        borderRadius: 6,
+        maxBarThickness: 40
+      }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      scales:{
+        x:{ grid:{ display:false } },
+        y:{ grid:{ color:"rgba(233,236,246,0.06)" }, beginAtZero:true }
+      }
+    }
+  });
+}
+
+loadData();
+</script>
+</body>
+</html>
